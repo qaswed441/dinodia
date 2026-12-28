@@ -754,7 +754,7 @@ REALES.push({n:"Scelidosaurio",lat:"Scelidosaurus harrisonii",f:(c,d,b)=>estego(
   try{const h=new URLSearchParams(location.hash.slice(1));const x=window.SIM?null:h.get("t");if(x){localStorage.setItem("dinodia_tk",x);history.replaceState(null,"",location.pathname+location.search);}}catch(e){}
 try{const h=new URLSearchParams(location.hash.slice(1));const x=window.SIM?null:h.get("t");if(x){localStorage.setItem("dinodia_tk",x);history.replaceState(null,"",location.pathname+location.search);}}catch(e){}REALES.length=100;const CLAVE=window.SIM?"dinodia_sim_v1":"dinodia_v1";const API="https://api.github.com/repos/qaswed441/dinodia-datos/contents/alba.json";const norm=v=>{
   REALES.length=100;const CLAVE=window.SIM?"dinodia_sim_v1":"dinodia_v1";const API="https://api.github.com/repos/qaswed441/dinodia-datos/contents/alba.json";const norm=v=>{if(typeof v==="number") return ANIMOS[v]?{a:v,t:0}:null;
-  const norm=v=>{if(typeof v==="number"&&ANIMOS[v])return{a:v,t:0,d:{},n:"",nd:0};if(v&&typeof v==="object"&&ANIMOS[v.a]) return {a:v.a,t:v.t||0,d:v.d||{},n:v.n||"",nd:v.nd?1:0};
+  const norm2=v=>{if(typeof v==="number"&&ANIMOS[v])return{a:v,t:0,d:{},n:"",nd:0};if(v&&typeof v==="object"&&ANIMOS[v.a]) return {a:v.a,t:v.t||0,d:v.d||{},n:v.n||"",nd:v.nd?1:0};
   return null;
 };
 let datos={},sha=null;
