@@ -1,6 +1,6 @@
 /* DinoDía: reproductor de la carpeta musica/ de dinodia-datos */
 (async function(){
-"use strict";
+"use strict";if(window.SIM===true||new URLSearchParams(location.search).get("sim")==="1")return;
 const BASE="https://api.github.com/repos/qaswed441/dinodia-datos/contents/musica";
 let tk="";try{tk=localStorage.getItem("dinodia_tk")||"";}catch(e){}
 if(!tk)return;
