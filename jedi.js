@@ -206,7 +206,7 @@ window.pintar=function(){
 };
 window.abrirDep=function(a){_ab(a);minSel=J.min[kd(new Date())]||0;pm();};
 window.rexi=m=>kiro(m,S.rango);
-JEDI.minutos=function(){return minSel;};JEDI.alGuardar=function(){
+JEDI.minutos=function(){return minSel;};JEDI.alGuardar=function(){if(!window.__guardarAsi&&typeof edit!=="undefined"&&edit){const hayDep=edit.d&&Object.keys(edit.d).length;if((!hayDep&&!edit.nd)||(hayDep&&!minSel))return;}
   const h=kd(new Date());
   if(minSel)J.min[h]=minSel;else delete J.min[h];
   try{localStorage.setItem(LK,JSON.stringify(J));}catch(e){}
