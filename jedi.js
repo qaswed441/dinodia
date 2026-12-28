@@ -1,7 +1,7 @@
 /* DinoDía · modo Jedi. Núcleo de cálculo (sirve para index, ver y evolucion) + interfaz (solo en index.html) */
 (function(){
-"use strict";
-const CFG={nombre:"Kiro",clientId:"",evo:"evolucion.html"}; /* clientId: el ID de cliente de Google (tarea A) */
+"use strict";const SIM=(typeof window!=="undefined"&&window.SIM===true)||new URLSearchParams(location.search).get("sim")==="1";if(SIM)window.SIM=true;
+const CFG={nombre:"Kiro",clientId:"",evo:"evolucion.html"+(SIM?"?sim=1":"")}; /* clientId: el ID de cliente de Google (tarea A) */
 const R=[["Iniciado","#6EE7A0"],["Padawan","#4FC3F7"],["Caballero","#B388FF"],["Maestro","#FFB74D"],["Maestro Sabio","#FF8A80"],["Gran Maestro","#FFD54F"]];
 const UM=[35,50,60,70,80],NS=[1,3,4,6,8];
 const P=[["Habilidad","h",17.5],["Valor","v",30],["Espíritu","e",17.5],["Sabiduría","s",17.5],["Destino","d",17.5]];
@@ -85,11 +85,11 @@ function kiro(m,r){
 }
 
 /* ---------- estado (bloque "jedi" de alba.json) ---------- */
-const LK="dinodia_jedi";
+const LK=SIM?"dinodia_sim_jedi":"dinodia_jedi";
 let J={min:{},avisos:{on:false,correo:"",hora:"23:00"}};
 try{J=Object.assign(J,JSON.parse(localStorage.getItem(LK)||"{}"));}catch(e){}
 function cargar(j){
-  if(!j)return;
+  if(SIM||!j)return;
   if(!J.inicio&&j.inicio)J.inicio=j.inicio;
   if(j.visto>(J.visto||0))J.visto=j.visto;
   if(j.avisoPreg)J.avisoPreg=1;
@@ -109,7 +109,7 @@ function textoNivel(s){   if(!J.inicio)return{titulo:"⚔️ Nivel Jedi · Inici
 if(typeof abrirDep!=="function"||!document.getElementById("dep"))return;
 const $=id=>document.getElementById(id);
 let S=calc(datos,J),minSel=0;
-const sv=()=>{try{localStorage.setItem(LK,JSON.stringify(J));}catch(e){}try{pend(1);subir();}catch(e){}};
+const sv=()=>{try{localStorage.setItem(LK,JSON.stringify(J));}catch(e){}try{if(!SIM){pend(1);subir();}}catch(e){}};
 const horaAv=()=>/^(1[8-9]|2[0-3]):[0-5][0-9]$/.test((J.avisos||{}).hora||"")?J.avisos.hora:"23:00";
 const st=document.createElement("style");
 st.textContent=`body.jedi{color:#fff;background-color:#0B1330;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#cfe3ff,transparent),radial-gradient(ellipse at 50% 0%,#24378A,#0B1330 70%);background-size:140px 120px,170px 150px,100% 100%;background-attachment:fixed}
@@ -144,7 +144,7 @@ function activar(correo,v){
   J.avisos={on:true,correo:correo,hora:horaAv()};J.avisoPreg=1;sv();v.cerrar();
   if(window.aviso)aviso("¡Avisos activados! "+CFG.nombre+" te avisará a las "+horaAv()+". Podrás cambiar la hora en el Panel Jedi.");
 }
-function pedirAvisos(){
+function pedirAvisos(){if(SIM)return;
   const v=modal(`<h3>Avisos de ${CFG.nombre}</h3><p>¿Quieres que ${CFG.nombre} te avise a las ${horaAv()} si aún no has rellenado tu día? Solo ese aviso, y puedes cambiar la hora en el Panel Jedi o quitarlo cuando quieras.</p>
   <div id="jg" style="margin:10px 0"></div><p class="jm">O escribe tu correo:</p><input id="jmail" type="email" inputmode="email" placeholder="tucorreo@gmail.com">
   <button class="jb" id="jok">Activar avisos</button><button class="jb s" id="jno">Ahora no</button>
@@ -206,7 +206,7 @@ window.pintar=function(){
 };
 window.abrirDep=function(a){_ab(a);minSel=J.min[kd(new Date())]||0;pm();};
 window.rexi=m=>kiro(m,S.rango);
-JEDI.alGuardar=function(){
+JEDI.minutos=function(){return minSel;};JEDI.alGuardar=function(){
   const h=kd(new Date());
   if(minSel)J.min[h]=minSel;else delete J.min[h];
   try{localStorage.setItem(LK,JSON.stringify(J));}catch(e){}
@@ -215,7 +215,7 @@ JEDI.alGuardar=function(){
 const b64j=s=>btoa(unescape(encodeURIComponent(s))),deb64j=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
 const _f=window.fetch;
 window.fetch=async function(u,o){
-  if(typeof u==="string"&&u.indexOf("dinodia-datos")>-1){
+  if(!SIM&&typeof u==="string"&&u.indexOf("dinodia-datos")>-1){
     if(o&&o.method==="PUT"){
       try{const b=JSON.parse(o.body),d=JSON.parse(deb64j(b.content));d.jedi=estado();b.content=b64j(JSON.stringify(d,null,1));o=Object.assign({},o,{body:JSON.stringify(b)});}catch(e){}
     }
