@@ -86,7 +86,7 @@ function pintar(crudo){
   const claves=Object.keys(datos).sort();
   const u=$("ultimo"),av=$("aviso");
   av.style.display="none";
-  $("sdinos").textContent=Math.min(claves.length,50);
+  $("sdinos").textContent=Math.min(claves.length,100);
   let n=0,d=new Date(hoy);
   if(datos[k(d)]===undefined) d.setDate(d.getDate()-1);
   while(datos[k(d)]!==undefined){n++;d.setDate(d.getDate()-1);}
@@ -127,7 +127,7 @@ if(window.JEDI)JEDI.pintarMini(crudo);}
 
 async function cargar(){
   if(window.SIM){let d={};try{d=JSON.parse(localStorage.getItem("dinodia_sim_v1")||"{}")}catch(e){}try{d.jedi=JSON.parse(localStorage.getItem("dinodia_sim_jedi")||"null")}catch(e){}pintar(d);estado("🧪 Simulación: datos de ejemplo");return;}const t=tk();
-  if(!t){estado("Falta el token: abre el enlace completo con #t=...");pintar({});return;}
+  const t=tk();if(!t){estado("Falta el token: abre el enlace completo con #t=...");pintar({});return;}
   estado("Cargando…");
   try{
     const r=await fetch(API,{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json"},cache:"no-store"});
