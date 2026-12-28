@@ -153,13 +153,13 @@ function pedirAvisos(){
   $("jok").onclick=()=>activar($("jmail").value.trim(),v);
   $("jno").onclick=()=>{J.avisoPreg=1;sv();v.cerrar();};
 }
-function celebra(r){
+function celebra(r){if(window.SONIDOS)SONIDOS.fanfarria();
   const v=modal(`<div style="text-align:center"><svg viewBox="0 0 200 200" width="170" height="170">${kiro(0,r)}</svg><h3>¡Ahora eres ${R[r][0]}!</h3><p>${CFG.nombre} está muy orgulloso de ti.</p></div><button class="jb" id="jok">¡Genial!</button>`,R[r][1],()=>{if(r>=1&&!J.avisoPreg&&!J.avisos.on)pedirAvisos();});
   $("jok").onclick=()=>v.cerrar();
 }
 function invitacion(){
   const v=modal(`<div style="text-align:center"><svg viewBox="0 0 200 200" width="170" height="170">${kiro(1,0)}</svg></div><h3>${CFG.nombre} te invita</h3><p>Camina conmigo por el sendero Jedi: cada día que me cuentes cómo estás y te muevas, tu Fuerza crece y subes de rango.</p><button class="jb" id="jok">Quiero empezar</button><button class="jb s" id="jno">Ahora no</button>`);
-  $("jok").onclick=()=>{J.inicio=kd(new Date());sv();v.cerrar();pintar();};
+  $("jok").onclick=()=>{J.inicio=kd(new Date());sv();if(window.SONIDOS)SONIDOS.fanfarria();v.cerrar();pintar();};
   $("jno").onclick=()=>{try{sessionStorage.setItem("jinv","1");}catch(e){}v.cerrar();};
 }
 function info(k){
@@ -167,7 +167,7 @@ function info(k){
   const v=modal(`<h3>${p[0]}</h3><div class="jbox"><b>Qué mide</b><br>${TX.mide[k]}</div><div class="jbox"><b>Tu semana</b><br>${TX.sem[k](cu.c,cu.st)}</div><div class="jbox"><b>Cómo subirla hoy</b><br>${TX.hoy[k]}</div><button class="jb" id="jok">Entendido</button>`);
   $("jok").onclick=()=>v.cerrar();
 }
-function caminoHtml(){   const req=["Aceptar la invitación Jedi"].concat(UM.map((u,i)=>"Fuerza "+u+" o más en "+NS[i]+" semana"+(NS[i]>1?"s":"")));   const filas=R.map((x,i)=>{     const estado=i<S.rango?"✓ Conseguido":i===S.rango?"● Estás aquí":"○ Pendiente";     const clase=i<S.rango?"jcam ok":i===S.rango?"jcam act":"jcam";     return `<div class="${clase}"><span><b>${x[0]}</b><br><span class="jm">${req[i]}</span></span><span class="jm">${estado}</span></div>`;   }).join("");   return `<b>Camino Jedi</b><div class="jbox">${filas}<p class="jm" style="margin:8px 0 0">Las semanas no tienen que ser seguidas y nunca bajas de rango.</p></div>`; } function panel(){
+function caminoHtml(){   const req=["Aceptar la invitación Jedi"].concat(UM.map((u,i)=>"Fuerza "+u+" o más en "+NS[i]+" semana"+(NS[i]>1?"s":"")));   const filas=R.map((x,i)=>{     const estado=i<S.rango?"✓ Conseguido":i===S.rango?"● Estás aquí":"○ Pendiente";     const clase=i<S.rango?"jcam ok":i===S.rango?"jcam act":"jcam";     return `<div class="${clase}"><span><b>${x[0]}</b><br><span class="jm">${req[i]}</span></span><span class="jm">${estado}</span></div>`;   }).join("");   return `<b>Camino Jedi</b><div class="jbox">${filas}<p class="jm" style="margin:8px 0 0">Las semanas no tienen que ser seguidas y nunca bajas de rango.</p></div>`; } function panel(){if(window.SONIDOS)SONIDOS.jedi();
   const r=S.rango,cu=S.cur||{c:{},p:{f:0,v:0,h:0,e:0,s:0,d:0},st:0},t=tendencia(S);
   const pct=r<5?Math.round(Math.min(1,(S.ok+Math.min(cu.p.f/UM[r],1))/NS[r])*100):100;
   const sig=r<5?`Siguiente: ${R[r+1][0]} · Fuerza ${UM[r]} o más en ${NS[r]} semana${NS[r]>1?"s":""} (llevas ${S.ok})${r>0&&cu.p.f>=UM[r]?" · Esta semana ya cumple; contará al cerrarse si se mantiene.":""}`:"Has llegado a lo más alto.";
