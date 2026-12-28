@@ -122,7 +122,7 @@ st.textContent=`body.jedi{color:#fff;background-color:#0B1330;background-image:r
 .jrow{display:block;width:100%;background:none;border:0;color:#fff;text-align:left;padding:6px 0;font-family:inherit;font-size:15px;font-weight:bold}.jrow span{float:right;color:#B8C4F0}
 .jbox{background:#16224F;border:2px solid #3A4C99;border-radius:14px;padding:10px 12px;margin:8px 0}
 .jch{display:inline-block;background:#16224F;border:2px solid #3A4C99;border-radius:99px;padding:5px 11px;margin:3px 3px 0 0;font-size:13px}.jch.ok{border-color:#8FE3B0}
-#jmail{width:100%;min-height:46px;border-radius:12px;border:2px solid #3A4C99;background:#16224F;color:#fff;padding:0 12px;font-size:16px;box-sizing:border-box;margin-top:8px}`;
+.jcam{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #26356E}.jcam.act{background:rgba(255,213,79,.12);border-radius:8px;padding-left:8px;padding-right:8px}.jcam.ok{color:#9EE6A8}#jmail{width:100%;min-height:46px;border-radius:12px;border:2px solid #3A4C99;background:#16224F;color:#fff;padding:0 12px;font-size:16px;box-sizing:border-box;margin-top:8px}`;
 document.head.appendChild(st);
 
 function modal(html,col,fin){
@@ -167,15 +167,15 @@ function info(k){
   const v=modal(`<h3>${p[0]}</h3><div class="jbox"><b>Qué mide</b><br>${TX.mide[k]}</div><div class="jbox"><b>Tu semana</b><br>${TX.sem[k](cu.c,cu.st)}</div><div class="jbox"><b>Cómo subirla hoy</b><br>${TX.hoy[k]}</div><button class="jb" id="jok">Entendido</button>`);
   $("jok").onclick=()=>v.cerrar();
 }
-function panel(){
+function textoNivel(){   if(!J.inicio)return{titulo:"⚔️ Nivel Jedi · Iniciado",detalle:"Acepta la invitación para empezar tu camino"};   const r=S.rango;   if(r>=5)return{titulo:"⚔️ Nivel Jedi · Gran Maestro",detalle:"Rango máximo alcanzado. ¡La Fuerza te acompaña!"};   const faltan=NS[r]-S.ok;   let detalle="Te falta"+(faltan===1?"":"n")+" "+faltan+" semana"+(faltan===1?"":"s")+" de Fuerza "+UM[r]+" o más para ser "+R[r+1][0]+" (llevas "+S.ok+" de "+NS[r]+")";   if(r>0&&S.cur&&S.cur.p.f>=UM[r])detalle+=". Esta semana ya cumple; contará al cerrarse si se mantiene";   return{titulo:"⚔️ Nivel Jedi · "+R[r][0],detalle}; } function caminoHtml(){   const req=["Aceptar la invitación Jedi"].concat(UM.map((u,i)=>"Fuerza "+u+" o más en "+NS[i]+" semana"+(NS[i]>1?"s":"")));   const filas=R.map((x,i)=>{     const estado=i<S.rango?"✓ Conseguido":i===S.rango?"● Estás aquí":"○ Pendiente";     const clase=i<S.rango?"jcam ok":i===S.rango?"jcam act":"jcam";     return `<div class="${clase}"><span><b>${x[0]}</b><br><span class="jm">${req[i]}</span></span><span class="jm">${estado}</span></div>`;   }).join("");   return `<b>Camino Jedi</b><div class="jbox">${filas}<p class="jm" style="margin:8px 0 0">Las semanas no tienen que ser seguidas y nunca bajas de rango.</p></div>`; } function panel(){
   const r=S.rango,cu=S.cur||{c:{},p:{f:0,v:0,h:0,e:0,s:0,d:0},st:0},t=tendencia(S);
   const pct=r<5?Math.round(Math.min(1,(S.ok+Math.min(cu.p.f/UM[r],1))/NS[r])*100):100;
-  const sig=r<5?`Siguiente: ${R[r+1][0]} · Fuerza ${UM[r]} o más en ${NS[r]} semana${NS[r]>1?"s":""} (llevas ${S.ok})`:"Has llegado a lo más alto.";
+  const sig=r<5?`Siguiente: ${R[r+1][0]} · Fuerza ${UM[r]} o más en ${NS[r]} semana${NS[r]>1?"s":""} (llevas ${S.ok})${r>0&&cu.p.f>=UM[r]?" · Esta semana ya cumple; contará al cerrarse si se mantiene.":""}`:"Has llegado a lo más alto.";
   const filas=P.map(p=>`<button class="jrow" data-k="${p[1]}">${p[0]}<span>${Math.round(cu.p[p[1]]*10)/10} / ${p[2]} · ¿cómo subir?</span></button><div class="jbar"><i style="width:${Math.round(cu.p[p[1]]/p[2]*100)}%"></i></div>`).join("");
   const lg=logros(S).map(l=>`<span class="jch${l[1]?" ok":""}">${l[1]?"✓ ":"? "}${l[0]}</span>`).join("");
   const av=`<b>Avisos de ${CFG.nombre} a las ${horaAv()}</b><br><span class="jm">${J.avisos.on?"Activados. Solo si aún no has rellenado.":"Apagados."}</span><div style="margin-top:10px">Hora del recordatorio: <input id="jhora" type="time" min="18:00" max="23:59" value="${horaAv()}" style="font-size:16px;padding:6px 8px;border-radius:8px"></div><button class="jb s" id="jav">${J.avisos.on?"Desactivar avisos":"Activar avisos"}</button>`;
   const v=modal(`<h3>Panel Jedi</h3><div class="jbox"><b style="font-size:20px">${R[r][0]}</b><div class="jbar"><i style="width:${pct}%"></i></div><span class="jm">${sig}</span></div>
-  <div style="display:flex;gap:8px"><div class="jbox" style="flex:1"><span class="jm">FUERZA DE LA SEMANA</span><br><b style="font-size:28px">${cu.p.f}</b> / 100<br><span style="color:${t[1]};font-weight:bold">${t[0]}</span></div><div class="jbox" style="flex:1"><span class="jm">EQUILIBRIO</span><br><b style="font-size:28px">${S.eq}</b> días<br><span class="jm">Mejor: ${S.mejor}</span></div></div>
+  ${caminoHtml()}<div style="display:flex;gap:8px"><div class="jbox" style="flex:1"><span class="jm">FUERZA DE LA SEMANA</span><br><b style="font-size:28px">${cu.p.f}</b> / 100<br><span style="color:${t[1]};font-weight:bold">${t[0]}</span></div><div class="jbox" style="flex:1"><span class="jm">EQUILIBRIO</span><br><b style="font-size:28px">${S.eq}</b> días<br><span class="jm">Mejor: ${S.mejor}</span></div></div>
   <b>Pruebas</b>${filas}<div class="jbox">${av}</div><b>Códice</b><div>${lg}</div><p class="jm" style="margin-top:10px">«${TX.frases[new Date().getDate()%TX.frases.length]}» — ${CFG.nombre}</p>
   <a class="jb" style="display:block;text-align:center;line-height:44px;text-decoration:none;box-sizing:border-box" href="${CFG.evo}${(function(){try{const t=localStorage.getItem("dinodia_tk");return t?"#t="+t:"";}catch(e){return"";}})()}">Ver mi evolución</a><button class="jb s" id="jcl">Cerrar</button>`);
   v.querySelectorAll(".jrow").forEach(b=>b.onclick=()=>info(b.dataset.k));
@@ -193,11 +193,10 @@ function post(){
   document.body.classList.toggle("jedi",!!J.inicio);
   const m=$("msg");
   if(m)m.textContent=datos[kd(new Date())]?m.textContent.replace(/Rexi/g,CFG.nombre):"Hoy aún no me has contado tu día. ¿Lo anotamos?";
-  if(J.inicio){
-    let b=$("jbtn");
-    if(!b){b=document.createElement("button");b.id="jbtn";b.className="btncal";b.style.cssText="background:#16224F;color:#fff;border-color:#4FC3F7;margin:12px auto 0";const rc=document.querySelector(".racha");rc.parentNode.insertBefore(b,rc.nextSibling);b.onclick=panel;}
-    b.textContent="⚔️ Panel Jedi · "+R[S.rango][0];
-  }else if(!sessionStorage.getItem("jinv")&&!document.querySelector(".jv"))setTimeout(()=>{if(!J.inicio&&!sessionStorage.getItem("jinv")&&!document.querySelector(".jv"))invitacion();},600);
+  {let b=$("jbtn");
+    if(!b){b=document.createElement("button");b.id="jbtn";b.className="btncal";b.style.cssText="background:#16224F;color:#fff;border-color:#4FC3F7;margin:12px auto 0;width:min(92vw,430px);white-space:normal;line-height:1.35;padding:10px 16px;text-align:center;display:block";const rc=document.querySelector(".racha");rc.parentNode.insertBefore(b,rc.nextSibling);b.onclick=panel;}
+    const tn=textoNivel();b.innerHTML="<b>"+tn.titulo+"</b><span style=\"display:block;font-size:13px;color:#B8C4F0;font-weight:normal;margin-top:2px\">"+tn.detalle+"</span>";b.onclick=J.inicio?panel:invitacion;
+  }if(!J.inicio&&!sessionStorage.getItem("jinv")&&!document.querySelector(".jv"))setTimeout(()=>{if(!J.inicio&&!sessionStorage.getItem("jinv")&&!document.querySelector(".jv"))invitacion();},600);
 }
 const _pt=window.pintar,_ab=window.abrirDep;
 window.pintar=function(){
