@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DinoDía</title>
+<title>DinoDía</title><script>window.SIM=new URLSearchParams(location.search).get("sim")==="1";if(window.SIM)document.title="🧪 DinoDía (simulación)";</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;background:linear-gradient(#d9f2e6,#fdf6e3);color:#2d4a3e;min-height:100vh}
@@ -748,9 +748,9 @@ const REALES=[
    datos["2026-10-14"] = {a:ánimo 0-4, t:marca de tiempo, d:{"2":{m:2,t:1}}, n:"nota", nd:1}
    d: índice de deporte -> m (mañana) y t (tarde) con intensidad 1-3
    Los registros antiguos (un número) se convierten solos. */
-const CLAVE="dinodia_v1";
+const CLAVE=window.SIM?"dinodia_sim_v1":"dinodia_v1";
 const API="https://api.github.com/repos/qaswed441/dinodia-datos/contents/alba.json";
-try{const h=new URLSearchParams(location.hash.slice(1));const x=h.get("t");
+try{const h=new URLSearchParams(location.hash.slice(1));const x=window.SIM?null:h.get("t");
   if(x){localStorage.setItem("dinodia_tk",x);history.replaceState(null,"",location.pathname+location.search);}}catch(e){}
 const norm=v=>{
   if(typeof v==="number") return ANIMOS[v]?{a:v,t:0}:null;
@@ -765,16 +765,16 @@ try{
 const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(datos))}catch(e){}};
 const k=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const $=id=>document.getElementById(id);
-const tk=()=>{try{return localStorage.getItem("dinodia_tk")}catch(e){return null}};
-const pend=v=>{try{v?localStorage.setItem("dinodia_pend","1"):localStorage.removeItem("dinodia_pend")}catch(e){}};
-const hayPend=()=>{try{return localStorage.getItem("dinodia_pend")==="1"}catch(e){return false}};
+const tk=()=>{if(window.SIM)return null;try{return localStorage.getItem("dinodia_tk")}catch(e){return null}};
+const pend=v=>{try{v?localStorage.setItem((window.SIM?"dinodia_sim_pend":"dinodia_pend"),"1"):localStorage.removeItem((window.SIM?"dinodia_sim_pend":"dinodia_pend"))}catch(e){}};
+const hayPend=()=>{try{return localStorage.getItem((window.SIM?"dinodia_sim_pend":"dinodia_pend"))==="1"}catch(e){return false}};
 const b64=s=>btoa(unescape(encodeURIComponent(s)));
 const deb64=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
 const cab=t=>({Authorization:"Bearer "+t,Accept:"application/vnd.github+json","Content-Type":"application/json"});
 const estado=t=>{$("nube").textContent=t};
 
 async function bajar(){
-  const t=tk(); if(!t) return;
+  if(window.SIM)return;const t=tk(); if(!t) return;
   try{
     const r=await fetch(API,{headers:cab(t),cache:"no-store"});
     if(r.status===404){sha=null;estado("☁️ Listo");return;}
@@ -794,7 +794,7 @@ async function bajar(){
   }catch(e){estado(e===401||e===403?"⚠️ Token no válido (error "+e+")":"📴 Sin conexión");}
 }
 async function subir(reint){
-  const t=tk(); if(!t) return;
+  if(window.SIM)return;const t=tk(); if(!t) return;
   try{
     const body={message:"registro "+k(new Date()),content:b64(JSON.stringify(datos,null,1))};
     if(sha) body.sha=sha;
@@ -1005,7 +1005,7 @@ window.addEventListener("online",()=>{if(hayPend()) subir();});
 pintar();
 if(tk()) bajar().then(()=>{if(hayPend()) subir();});
 </script>
- <script src="sonidos.js"></script><script src="jedi.js"></script>
+ <script>if(window.SIM){const kk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const sembrar=(n,jedi)=>{const d={},min={},hoy=new Date();hoy.setHours(12,0,0,0);let inicio=null;if(jedi){inicio=new Date(hoy);inicio.setDate(inicio.getDate()-((inicio.getDay()+6)%7)-21);}for(let i=n;i>=1;i--){const f=jedi?new Date(inicio.getTime()+(n-i)*864e5):new Date(hoy.getTime()-i*864e5);if(f>=hoy)continue;const key=kk(f);d[key]={a:i%5,t:f.getTime(),d:{"0":{m:2}},n:"Día de ejemplo",nd:0};min[key]=30;}try{localStorage.setItem("dinodia_sim_v1",JSON.stringify(d));localStorage.setItem("dinodia_sim_jedi",JSON.stringify(jedi?{inicio:kk(inicio),min:min,hechas:{},avisos:false}:{inicio:null,min:{},hechas:{},avisos:false}));localStorage.removeItem("dinodia_sim_pend");}catch(e){}location.reload();};const b=document.createElement("div");b.id="simbanner";b.style.cssText="position:sticky;top:0;z-index:999;background:#7c3aed;color:#fff;padding:10px 12px;border-radius:0 0 16px 16px;text-align:center";b.innerHTML="<div style='font-weight:900'>🧪 SIMULACIÓN · datos de ejemplo, nada se guarda en la nube</div><div style='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px'></div>";const fila=b.querySelector("div:last-child");const btn=(txt,fn)=>{const x=document.createElement("button");x.textContent=txt;x.style.cssText="border:0;border-radius:999px;padding:7px 11px;font-weight:800;background:#fff;color:#5b21b6;cursor:pointer";x.onclick=fn;fila.appendChild(x);};btn("▶️ Empezar de cero",()=>sembrar(0,false));btn("🦖 49 días",()=>sembrar(49,false));btn("🦕 50 días",()=>sembrar(50,false));btn("⚔️ Padawan",()=>sembrar(28,true));btn("↺ Reiniciar",()=>{["dinodia_sim_v1","dinodia_sim_jedi","dinodia_sim_sonidos","dinodia_sim_pend"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload();});document.body.prepend(b);document.querySelectorAll('a[href$=".html"]').forEach(a=>a.href=a.getAttribute("href")+"?sim=1");const nube=document.getElementById("nube");if(nube)nube.textContent="🧪 Simulación";}</script><script src="sonidos.js"></script><script src="jedi.js"></script>
  <script src="musica.js"></script>
 </body>
 </html>
