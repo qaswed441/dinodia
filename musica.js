@@ -47,6 +47,32 @@ function boton(texto,nombre,fn){
   mandos.appendChild(b);return b;
 }
 
+
+const panel=document.createElement("div");
+panel.style.cssText="position:fixed;inset:0;z-index:60;display:none;background:rgba(5,8,25,.72);align-items:flex-end;justify-content:center";
+panel.innerHTML='<div style="background:#16224F;color:#fff;width:100%;max-width:460px;max-height:78vh;border-radius:22px 22px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="flex:1;font-size:18px;font-weight:bold;text-align:left">🎵 Mi música</div><button id="musCerrarLista" aria-label="Cerrar lista" style="min-width:48px;min-height:48px;border-radius:14px;border:2px solid #4FC3F7;background:transparent;color:#fff;font-size:20px">✕</button></div><div id="musLista" style="overflow:auto;display:flex;flex-direction:column;gap:8px"></div></div>';
+document.body.appendChild(panel);
+const listaEl=panel.querySelector("#musLista");
+function pintarLista(){
+  listaEl.innerHTML="";
+  lista.forEach((nombre,n)=>{
+    const b=document.createElement("button");
+    const actual=n===i;
+    b.textContent=(actual?(audio.paused?"▶ ":"⏸ "):"")+(n+1)+". "+titulo(nombre);
+    b.setAttribute("aria-label","Reproducir "+titulo(nombre));
+    b.style.cssText="width:100%;min-height:52px;border-radius:14px;border:2px solid "+(actual?"#4FC3F7":"#3A4C99")+";background:"+(actual?"#24378A":"transparent")+";color:#fff;font-size:16px;font-weight:"+(actual?"bold":"normal")+";text-align:left;padding:10px 14px";
+    b.onclick=()=>{panel.style.display="none";barra.style.display="block";document.body.style.paddingBottom="120px";poner(n);};
+    listaEl.appendChild(b);
+    if(actual)setTimeout(()=>b.scrollIntoView({block:"center"}),0);
+  });
+}
+function abrirLista(){pintarLista();panel.style.display="flex";}
+panel.querySelector("#musCerrarLista").onclick=()=>{panel.style.display="none";};
+panel.onclick=e=>{if(e.target===panel)panel.style.display="none";};
+rotulo.style.cursor="pointer";
+rotulo.title="Ver todas las canciones";
+rotulo.onclick=abrirLista;
+
 async function poner(n){
   i=(n+lista.length)%lista.length;
   const mio=++turno,nombre=lista[i];
@@ -59,6 +85,7 @@ async function poner(n){
   if(url)URL.revokeObjectURL(url);
   url=URL.createObjectURL(blob);audio.src=url;
   rotulo.textContent=(i+1)+"/"+lista.length+" · "+titulo(nombre);
+  if(panel.style.display!=="none")pintarLista();
   if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:titulo(nombre),artist:"DinoDía"});
   audio.play().catch(()=>{}); /* si el móvil lo bloquea, queda el botón ▶ */
   /* baja ya la siguiente y suelta las demás */
@@ -70,11 +97,12 @@ const alternar=()=>{if(audio.paused)audio.play().catch(()=>{});else audio.pause(
 boton("⏮","Anterior",()=>poner(i-1));
 const play=boton("▶","Reproducir o pausar",alternar);
 boton("⏭","Siguiente",()=>poner(i+1));
+boton("☰","Ver todas las canciones",abrirLista);
 boton("✕","Cerrar",()=>{turno++;audio.pause();barra.style.display="none";document.body.style.paddingBottom="";});
 document.body.appendChild(barra);
 
-audio.onplay=()=>play.textContent="⏸";
-audio.onpause=()=>play.textContent="▶";
+audio.onplay=()=>{play.textContent="⏸";if(panel.style.display!=="none")pintarLista();};
+audio.onpause=()=>{play.textContent="▶";if(panel.style.display!=="none")pintarLista();};
 audio.onended=()=>poner(i+1);
 if("mediaSession" in navigator){
   const ms=navigator.mediaSession;
