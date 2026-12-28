@@ -987,7 +987,7 @@ $("listo").onclick=()=>{
   const hk=k(new Date());
   const nuevo=datos[hk]===undefined;
   datos[hk]={a:edit.a,t:Date.now(),d:edit.d,n:$("nota").value.trim(),nd:edit.nd};
-  guardar(); pend(1);
+  guardar();pend(1);if(window.SONIDOS)SONIDOS.dino(nuevo&&Object.keys(datos).length<=50);
   $("dep").style.display="none";
   pintar();
   if(nuevo){
@@ -1005,7 +1005,7 @@ window.addEventListener("online",()=>{if(hayPend()) subir();});
 pintar();
 if(tk()) bajar().then(()=>{if(hayPend()) subir();});
 </script>
- <script src="jedi.js"></script>
+ <script src="sonidos.js"></script><script src="jedi.js"></script>
  <script src="musica.js"></script>
 </body>
 </html>
