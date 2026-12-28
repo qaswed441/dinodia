@@ -35,7 +35,7 @@
 <body>
 <div class="app">
   <h1>🦖 DinoDía · Alba</h1>
-  <p class="nube" id="nube"></p>
+  <p class="nube" id="nube"></p> <div id="jnivel"></div>
   <div id="aviso"></div>
   <div class="ultimo" id="ultimo"></div>
   <div class="stats">
@@ -48,7 +48,7 @@
   <a id="cal" href="registro.html">📅 Ver calendario</a>
 </div>
 
-<script>
+<script>window.JEDI_MINI=1;</script><script src="jedi.js"></script><script>
 const API="https://api.github.com/repos/qaswed441/dinodia-datos/contents/alba.json";
 const ANIMOS=[{e:"😄",t:"Genial"},{e:"🙂",t:"Bien"},{e:"😐",t:"Regular"},{e:"😕",t:"Mal"},{e:"😢",t:"Muy mal"}];
 const SP=[["💪","Tren superior"],["🏃","Tren inferior"],["❤️","Cardio"],["🧗","Escalada"],["🏊","Natación"],["🚶","Paseo largo"],["⭐","Específico"],["🦵","Piernas musculatura"],["🤲","Kong manos"]];
@@ -123,7 +123,7 @@ function pintar(crudo){
     }
     lista.appendChild(f);
   }
-}
+if(window.JEDI)JEDI.pintarMini(crudo);}
 
 async function cargar(){
   const t=tk();
