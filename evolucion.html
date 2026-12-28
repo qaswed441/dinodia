@@ -29,7 +29,7 @@
   <div id="out"></div>
   <a class="enl" href="#" onclick="history.back();return false">Volver</a>
 </div>
-<script>window.SIM=new URLSearchParams(location.search).get("sim")==="1";if(window.SIM){const b=document.createElement("div");b.textContent="🧪 SIMULACIÓN · datos de ejemplo, nada se guarda en la nube";b.style.cssText="position:sticky;top:0;z-index:99;background:#7c3aed;color:#fff;font-weight:800;text-align:center;padding:10px 12px;border-radius:0 0 14px 14px";document.body.prepend(b);}</script><script src="jedi.js"></script>
+<script>window.SIM=new URLSearchParams(location.search).get("sim")==="1";if(window.SIM){const b=document.createElement("div");b.textContent="🧪 SIMULACIÓN · datos de ejemplo, nada se guarda en la nube";b.style.cssText="position:sticky;top:0;z-index:99;background:#7c3aed;color:#fff;font-weight:800;text-align:center;padding:10px 12px;border-radius:0 0 14px 14px";document.body.prepend(b);}</script><script>if(window.SIM&&location.hash)history.replaceState(null,"",location.pathname+location.search);</script><script src="jedi.js"></script>
 <script>
 const API="https://api.github.com/repos/qaswed441/dinodia-datos/contents/alba.json";
 const ANI=["Genial","Bien","Regular","Mal","Muy mal"],COL=["#8FE3B0","#4FC3F7","#FFD54F","#FFB74D","#FF8A80"];
@@ -89,7 +89,8 @@ function pintar(crudo){
   o.innerHTML=h;
 }
 async function cargar(){
-  const t=tk();if(window.SIM){let d={};try{d=JSON.parse(localStorage.getItem("dinodia_sim_v1")||"{}")}catch(e){}try{d.jedi=JSON.parse(localStorage.getItem("dinodia_sim_jedi")||"null")}catch(e){}pintar(d);estado("🧪 Simulación: datos de ejemplo");return;}
+  if(window.SIM){let d={};try{d=JSON.parse(localStorage.getItem("dinodia_sim_v1")||"{}")}catch(e){}try{d.jedi=JSON.parse(localStorage.getItem("dinodia_sim_jedi")||"null")}catch(e){}pintar(d);estado("🧪 Simulación: datos de ejemplo");return;}
+  const t=tk();
   if(!t){estado("Falta el token: abre el enlace completo con #t=...");return;}
   estado("Cargando…");
   try{

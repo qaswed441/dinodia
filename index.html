@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DinoDía</title><script>window.SIM=new URLSearchParams(location.search).get("sim")==="1";if(window.SIM){document.title="🧪 DinoDía (simulación)";window.addEventListener("error",e=>{if(document.body)document.body.insertAdjacentHTML("afterbegin","<div style='background:#c0392b;color:#fff;padding:10px;position:relative;z-index:9999'>Error sim: "+e.message+" línea "+e.lineno+"</div>");});}</script>
+<script>if(window.SIM&&location.hash)history.replaceState(null,"",location.pathname+location.search);</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;background:linear-gradient(#d9f2e6,#fdf6e3);color:#2d4a3e;min-height:100vh}

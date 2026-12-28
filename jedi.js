@@ -2,6 +2,7 @@
 (function(){
 "use strict";const SIM=(typeof window!=="undefined"&&window.SIM===true)||new URLSearchParams(location.search).get("sim")==="1";if(SIM)window.SIM=true;
 const CFG={nombre:"Kiro",clientId:"",evo:"evolucion.html"+(SIM?"?sim=1":"")}; /* clientId: el ID de cliente de Google (tarea A) */
+const INV_KEY=SIM?"dinodia_sim_jinv":"jinv";
 const R=[["Iniciado","#6EE7A0"],["Padawan","#4FC3F7"],["Caballero","#B388FF"],["Maestro","#FFB74D"],["Maestro Sabio","#FF8A80"],["Gran Maestro","#FFD54F"]];
 const UM=[35,50,60,70,80],NS=[1,3,4,6,8];
 const P=[["Habilidad","h",17.5],["Valor","v",30],["Espíritu","e",17.5],["Sabiduría","s",17.5],["Destino","d",17.5]];
@@ -105,7 +106,47 @@ function estado(){
 }
 window.JEDI={R,UM,NS,P,TX,calc,tendencia,logros,kiro,cargar,estado,kd,add,lunes,fd,CFG,textoNivel,pintarMini};
 
-function textoNivel(s){   if(!J.inicio)return{titulo:"⚔️ Nivel Jedi · Iniciado",detalle:"Acepta la invitación para empezar tu camino"};   const r=s.rango;   if(r>=5)return{titulo:"⚔️ Nivel Jedi · Gran Maestro",detalle:"Rango máximo alcanzado. ¡La Fuerza te acompaña!"};   const faltan=NS[r]-s.ok;   let detalle="Te falta"+(faltan===1?"":"n")+" "+faltan+" semana"+(faltan===1?"":"s")+" de Fuerza "+UM[r]+" o más para ser "+R[r+1][0]+" (llevas "+s.ok+" de "+NS[r]+")";   if(r>0&&s.cur&&s.cur.p.f>=UM[r])detalle+=". Esta semana ya cumple; contará al cerrarse si se mantiene";   return{titulo:"⚔️ Nivel Jedi · "+R[r][0],detalle}; } function pintarMini(crudo){   const hueco=document.getElementById("jnivel");if(!hueco)return;   if(!crudo){try{crudo=JSON.parse(localStorage.getItem("dinodia_v1")||"{}")||{}}catch(e){crudo={}}}   if(crudo.jedi){if(!J.inicio&&crudo.jedi.inicio)J.inicio=crudo.jedi.inicio;J.min=Object.assign({},crudo.jedi.min||{},J.min);}   if(!J.min)J.min={};   const dm={};Object.keys(crudo).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;const v=crudo[k];dm[k]=typeof v==="number"?{a:v,d:{},nd:false,n:"",t:1}:{a:v.a,d:v.d||{},nd:!!v.nd,n:v.n||"",t:v.t||1};});   const tn=textoNivel(calc(dm,J));   hueco.innerHTML="";const b=document.createElement("button");b.type="button";   b.style.cssText="background:#16224F;color:#fff;border:1px solid #4FC3F7;border-radius:14px;font:inherit;cursor:pointer;margin:12px auto 0;width:min(92vw,430px);white-space:normal;line-height:1.35;padding:10px 16px;text-align:center;display:block";   b.innerHTML="<b>"+tn.titulo+"</b><span style=\"display:block;font-size:13px;color:#B8C4F0;font-weight:normal;margin-top:2px\">"+tn.detalle+"</span>";   b.onclick=()=>{location.href="index.html";};hueco.appendChild(b); } if(window.JEDI_MINI){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>pintarMini());else pintarMini();} /* ---------- interfaz: solo en index.html ---------- */
+function textoNivel(s){
+  if(!J.inicio)return{titulo:"⚔️ Nivel Jedi · Iniciado",detalle:"Acepta la invitación para empezar tu camino"};
+  const r=s.rango;
+  if(r>=5)return{titulo:"⚔️ Nivel Jedi · Gran Maestro",detalle:"Rango máximo alcanzado. ¡La Fuerza te acompaña!"};
+  const faltan=NS[r]-s.ok;
+  let detalle="Te falta"+(faltan===1?"":"n")+" "+faltan+" semana"+(faltan===1?"":"s")+" de Fuerza "+UM[r]+" o más para ser "+R[r+1][0]+" (llevas "+s.ok+" de "+NS[r]+")";
+  if(r>0&&s.cur&&s.cur.p.f>=UM[r])detalle+=". Esta semana ya cumple; contará al cerrarse si se mantiene";
+  return{titulo:"⚔️ Nivel Jedi · "+R[r][0],detalle};
+}
+function pintarMini(crudo){
+  const hueco=document.getElementById("jnivel");
+  if(!hueco)return;
+  if(!crudo){
+    try{crudo=JSON.parse(localStorage.getItem(SIM?"dinodia_sim_v1":"dinodia_v1")||"{}")||{};}
+    catch(e){crudo={};}
+  }
+  if(crudo.jedi){
+    if(!J.inicio&&crudo.jedi.inicio)J.inicio=crudo.jedi.inicio;
+    J.min=Object.assign({},crudo.jedi.min||{},J.min);
+  }
+  if(!J.min)J.min={};
+  const dm={};
+  Object.keys(crudo).forEach(k=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;
+    const v=crudo[k];
+    dm[k]=typeof v==="number"?{a:v,d:{},nd:false,n:"",t:1}:{a:v.a,d:v.d||{},nd:!!v.nd,n:v.n||"",t:v.t||1};
+  });
+  const tn=textoNivel(calc(dm,J));
+  hueco.innerHTML="";
+  const b=document.createElement("button");
+  b.type="button";
+  b.style.cssText="background:#16224F;color:#fff;border:1px solid #4FC3F7;border-radius:14px;font:inherit;cursor:pointer;margin:12px auto 0;width:min(92vw,430px);white-space:normal;line-height:1.35;padding:10px 16px;text-align:center;display:block";
+  b.innerHTML="<b>"+tn.titulo+"</b><span style=\"display:block;font-size:13px;color:#B8C4F0;font-weight:normal;margin-top:2px\">"+tn.detalle+"</span>";
+  b.onclick=()=>{location.href="index.html"+(SIM?"?sim=1":"");};
+  hueco.appendChild(b);
+}
+if(window.JEDI_MINI){
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>pintarMini());
+  else pintarMini();
+}
+/* ---------- interfaz: solo en index.html ---------- */
 if(typeof abrirDep!=="function"||!document.getElementById("dep"))return;
 const $=id=>document.getElementById(id);
 let S=calc(datos,J),minSel=0;
@@ -160,7 +201,7 @@ function celebra(r){if(window.SONIDOS)SONIDOS.fanfarria();
 function invitacion(){
   const v=modal(`<div style="text-align:center"><svg viewBox="0 0 200 200" width="170" height="170">${kiro(1,0)}</svg></div><h3>${CFG.nombre} te invita</h3><p>Camina conmigo por el sendero Jedi: cada día que me cuentes cómo estás y te muevas, tu Fuerza crece y subes de rango.</p><button class="jb" id="jok">Quiero empezar</button><button class="jb s" id="jno">Ahora no</button>`);
   $("jok").onclick=()=>{J.inicio=kd(new Date());sv();if(window.SONIDOS)SONIDOS.fanfarria();v.cerrar();pintar();};
-  $("jno").onclick=()=>{try{sessionStorage.setItem("jinv","1");}catch(e){}v.cerrar();};
+  $("jno").onclick=()=>{try{sessionStorage.setItem(INV_KEY,"1");}catch(e){}v.cerrar();};
 }
 function info(k){
   const p=P.find(x=>x[1]===k),cu=S.cur||{c:{reg:0,dep:0,comp:0,not:0,min:0},st:0};
@@ -177,7 +218,7 @@ function caminoHtml(){   const req=["Aceptar la invitación Jedi"].concat(UM.map
   const v=modal(`<h3>Panel Jedi</h3><div class="jbox"><b style="font-size:20px">${R[r][0]}</b><div class="jbar"><i style="width:${pct}%"></i></div><span class="jm">${sig}</span></div>
   ${caminoHtml()}<div style="display:flex;gap:8px"><div class="jbox" style="flex:1"><span class="jm">FUERZA DE LA SEMANA</span><br><b style="font-size:28px">${cu.p.f}</b> / 100<br><span style="color:${t[1]};font-weight:bold">${t[0]}</span></div><div class="jbox" style="flex:1"><span class="jm">EQUILIBRIO</span><br><b style="font-size:28px">${S.eq}</b> días<br><span class="jm">Mejor: ${S.mejor}</span></div></div>
   <b>Pruebas</b>${filas}<div class="jbox">${av}</div><b>Códice</b><div>${lg}</div><p class="jm" style="margin-top:10px">«${TX.frases[new Date().getDate()%TX.frases.length]}» — ${CFG.nombre}</p>
-  <a class="jb" style="display:block;text-align:center;line-height:44px;text-decoration:none;box-sizing:border-box" href="${CFG.evo}${(function(){try{const t=localStorage.getItem("dinodia_tk");return t?"#t="+t:"";}catch(e){return"";}})()}">Ver mi evolución</a><button class="jb s" id="jcl">Cerrar</button>`);
+  <a class="jb" style="display:block;text-align:center;line-height:44px;text-decoration:none;box-sizing:border-box" href="${CFG.evo}${SIM?"":(function(){try{const t=localStorage.getItem("dinodia_tk");return t?"#t="+t:"";}catch(e){return"";}})()}">Ver mi evolución</a><button class="jb s" id="jcl">Cerrar</button>`);
   v.querySelectorAll(".jrow").forEach(b=>b.onclick=()=>info(b.dataset.k));
   $("jcl").onclick=()=>v.cerrar();
   $("jav").onclick=()=>{if(J.avisos.on){J.avisos={on:false,correo:J.avisos.correo||"",hora:horaAv()};sv();v.cerrar();panel();}else{v.cerrar();pedirAvisos();}};
@@ -196,7 +237,7 @@ function post(){
   {let b=$("jbtn");
     if(!b){b=document.createElement("button");b.id="jbtn";b.className="btncal";b.style.cssText="background:#16224F;color:#fff;border-color:#4FC3F7;margin:12px auto 0;width:min(92vw,430px);white-space:normal;line-height:1.35;padding:10px 16px;text-align:center;display:block";const rc=document.querySelector(".racha");rc.parentNode.insertBefore(b,rc.nextSibling);b.onclick=panel;}
     const tn=textoNivel(S);b.innerHTML="<b>"+tn.titulo+"</b><span style=\"display:block;font-size:13px;color:#B8C4F0;font-weight:normal;margin-top:2px\">"+tn.detalle+"</span>";b.onclick=J.inicio?panel:invitacion;
-  }if(!J.inicio&&!sessionStorage.getItem("jinv")&&!document.querySelector(".jv"))setTimeout(()=>{if(!J.inicio&&!sessionStorage.getItem("jinv")&&!document.querySelector(".jv"))invitacion();},600);
+  }if(!J.inicio&&!sessionStorage.getItem(INV_KEY)&&!document.querySelector(".jv"))setTimeout(()=>{if(!J.inicio&&!sessionStorage.getItem(INV_KEY)&&!document.querySelector(".jv"))invitacion();},600);
 }
 const _pt=window.pintar,_ab=window.abrirDep;
 window.pintar=function(){
