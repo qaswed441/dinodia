@@ -51,7 +51,7 @@
 <body>
 <div class="app">
   <h1>📅 Registro de Alba</h1>
-  <p class="nube" id="nube"></p>
+  <p class="nube" id="nube"></p>  <div id="jnivel"></div>
 
   <div class="nav">
     <button id="ant" aria-label="Mes anterior">‹</button>
@@ -76,7 +76,7 @@
   </div>
 </div>
 
-<script>
+<script>window.JEDI_MINI=1;</script><script src="jedi.js"></script><script>
 const API="https://api.github.com/repos/qaswed441/dinodia-datos/contents/alba.json";
 const ANIMOS=[{e:"😄",t:"Genial"},{e:"🙂",t:"Bien"},{e:"😐",t:"Regular"},{e:"😕",t:"Mal"},{e:"😢",t:"Muy mal"}];
 const SP=[["💪","Tren superior"],["🏃","Tren inferior"],["❤️","Cardio"],["🧗","Escalada"],["🏊","Natación"],["🚶","Paseo largo"],["⭐","Específico"],["🦵","Piernas musculatura"],["🤲","Kong manos"]];
@@ -208,7 +208,7 @@ async function cargar(){
     if(r.status===404){datos=local();pintar();detalle();estado("Aún no hay registros en la nube");return;}
     if(!r.ok) throw r.status;
     const j=await r.json();
-    datos=normTodo(JSON.parse(deb64(j.content)));
+    const crudo=JSON.parse(deb64(j.content));datos=normTodo(crudo);if(window.JEDI)JEDI.pintarMini(crudo);
     pintar();detalle();
     estado("☁️ Actualizado a las "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));
   }catch(e){
