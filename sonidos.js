@@ -1,8 +1,8 @@
 /* DinoDía · sonidos sintetizados con WebAudio (sin archivos externos). Solo en index: en modo mini (registro/ver) no suena ni pinta botón. */
 (function(){
-"use strict";
+"use strict";const SIM=(typeof window!=="undefined"&&window.SIM===true)||new URLSearchParams(location.search).get("sim")==="1";if(SIM)window.SIM=true;
 if(window.JEDI_MINI)return;
-const CLAVE="dinodia_sonidos";
+const CLAVE=SIM?"dinodia_sim_sonidos":"dinodia_sonidos";
 let activado=true;try{activado=localStorage.getItem(CLAVE)!=="0";}catch(e){}
 let ctx=null,maestro=null,gesto=false;
 const ult={dino:-1,jedi:-1};
