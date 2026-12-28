@@ -86,7 +86,7 @@ function kiro(m,r){
 
 /* ---------- estado (bloque "jedi" de alba.json) ---------- */
 const LK="dinodia_jedi";
-let J={min:{},avisos:{on:false,correo:""}};
+let J={min:{},avisos:{on:false,correo:"",hora:"23:00"}};
 try{J=Object.assign(J,JSON.parse(localStorage.getItem(LK)||"{}"));}catch(e){}
 function cargar(j){
   if(!j)return;
@@ -95,6 +95,7 @@ function cargar(j){
   if(j.avisoPreg)J.avisoPreg=1;
   J.min=Object.assign({},j.min||{},J.min);
   if(j.avisos&&!J.avisos.on&&!J.avisos.correo)J.avisos=j.avisos;
+  if(j.avisos&&j.avisos.hora&&!J.avisos.hora)J.avisos.hora=j.avisos.hora;
   try{localStorage.setItem(LK,JSON.stringify(J));}catch(e){}
 }
 function estado(){
@@ -109,6 +110,7 @@ if(typeof abrirDep!=="function"||!document.getElementById("dep"))return;
 const $=id=>document.getElementById(id);
 let S=calc(datos,J),minSel=0;
 const sv=()=>{try{localStorage.setItem(LK,JSON.stringify(J));}catch(e){}try{pend(1);subir();}catch(e){}};
+const horaAv=()=>/^(1[8-9]|2[0-3]):[0-5][0-9]$/.test((J.avisos||{}).hora||"")?J.avisos.hora:"23:00";
 const st=document.createElement("style");
 st.textContent=`body.jedi{color:#fff;background-color:#0B1330;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#cfe3ff,transparent),radial-gradient(ellipse at 50% 0%,#24378A,#0B1330 70%);background-size:140px 120px,170px 150px,100% 100%;background-attachment:fixed}
 .jedi h1,.jedi h2{color:#fff}.jedi .sub,.jedi .nube{color:#B8C4F0}.jedi .burbuja,.jedi .tarjeta,.jedi .dato,.jedi .dsem,.jedi .cel{color:#2d4a3e}
@@ -139,11 +141,11 @@ function gsi(cb){
 }
 function activar(correo,v){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo))return;
-  J.avisos={on:true,correo:correo};J.avisoPreg=1;sv();v.cerrar();
-  if(window.aviso)aviso("¡Avisos activados! "+CFG.nombre+" te avisará a las 20:00.");
+  J.avisos={on:true,correo:correo,hora:horaAv()};J.avisoPreg=1;sv();v.cerrar();
+  if(window.aviso)aviso("¡Avisos activados! "+CFG.nombre+" te avisará a las "+horaAv()+". Podrás cambiar la hora en el Panel Jedi.");
 }
 function pedirAvisos(){
-  const v=modal(`<h3>Avisos de ${CFG.nombre}</h3><p>¿Quieres que ${CFG.nombre} te avise a las 20:00 si aún no has rellenado tu día? Solo ese aviso, y puedes quitarlo cuando quieras.</p>
+  const v=modal(`<h3>Avisos de ${CFG.nombre}</h3><p>¿Quieres que ${CFG.nombre} te avise a las ${horaAv()} si aún no has rellenado tu día? Solo ese aviso, y puedes cambiar la hora en el Panel Jedi o quitarlo cuando quieras.</p>
   <div id="jg" style="margin:10px 0"></div><p class="jm">O escribe tu correo:</p><input id="jmail" type="email" inputmode="email" placeholder="tucorreo@gmail.com">
   <button class="jb" id="jok">Activar avisos</button><button class="jb s" id="jno">Ahora no</button>
   <p class="jm">El primer correo puede ir a spam: márcalo como «no es spam».</p>`);
@@ -171,14 +173,15 @@ function panel(){
   const sig=r<5?`Siguiente: ${R[r+1][0]} · Fuerza ${UM[r]} o más en ${NS[r]} semana${NS[r]>1?"s":""} (llevas ${S.ok})`:"Has llegado a lo más alto.";
   const filas=P.map(p=>`<button class="jrow" data-k="${p[1]}">${p[0]}<span>${Math.round(cu.p[p[1]]*10)/10} / ${p[2]} · ¿cómo subir?</span></button><div class="jbar"><i style="width:${Math.round(cu.p[p[1]]/p[2]*100)}%"></i></div>`).join("");
   const lg=logros(S).map(l=>`<span class="jch${l[1]?" ok":""}">${l[1]?"✓ ":"? "}${l[0]}</span>`).join("");
-  const av=J.avisos.on?`<b>Avisos de ${CFG.nombre} a las 20:00</b><br><span class="jm">Activados. Solo si aún no has rellenado.</span><button class="jb s" id="jav">Desactivar avisos</button>`:`<b>Avisos de ${CFG.nombre} a las 20:00</b><br><span class="jm">Apagados.</span><button class="jb s" id="jav">Activar avisos</button>`;
+  const av=`<b>Avisos de ${CFG.nombre} a las ${horaAv()}</b><br><span class="jm">${J.avisos.on?"Activados. Solo si aún no has rellenado.":"Apagados."}</span><div style="margin-top:10px">Hora del recordatorio: <input id="jhora" type="time" min="18:00" max="23:59" value="${horaAv()}" style="font-size:16px;padding:6px 8px;border-radius:8px"></div><button class="jb s" id="jav">${J.avisos.on?"Desactivar avisos":"Activar avisos"}</button>`;
   const v=modal(`<h3>Panel Jedi</h3><div class="jbox"><b style="font-size:20px">${R[r][0]}</b><div class="jbar"><i style="width:${pct}%"></i></div><span class="jm">${sig}</span></div>
   <div style="display:flex;gap:8px"><div class="jbox" style="flex:1"><span class="jm">FUERZA DE LA SEMANA</span><br><b style="font-size:28px">${cu.p.f}</b> / 100<br><span style="color:${t[1]};font-weight:bold">${t[0]}</span></div><div class="jbox" style="flex:1"><span class="jm">EQUILIBRIO</span><br><b style="font-size:28px">${S.eq}</b> días<br><span class="jm">Mejor: ${S.mejor}</span></div></div>
   <b>Pruebas</b>${filas}<div class="jbox">${av}</div><b>Códice</b><div>${lg}</div><p class="jm" style="margin-top:10px">«${TX.frases[new Date().getDate()%TX.frases.length]}» — ${CFG.nombre}</p>
   <a class="jb" style="display:block;text-align:center;line-height:44px;text-decoration:none;box-sizing:border-box" href="${CFG.evo}${(function(){try{const t=localStorage.getItem("dinodia_tk");return t?"#t="+t:"";}catch(e){return"";}})()}">Ver mi evolución</a><button class="jb s" id="jcl">Cerrar</button>`);
   v.querySelectorAll(".jrow").forEach(b=>b.onclick=()=>info(b.dataset.k));
   $("jcl").onclick=()=>v.cerrar();
-  $("jav").onclick=()=>{if(J.avisos.on){J.avisos={on:false,correo:""};sv();v.cerrar();panel();}else{v.cerrar();pedirAvisos();}};
+  $("jav").onclick=()=>{if(J.avisos.on){J.avisos={on:false,correo:J.avisos.correo||"",hora:horaAv()};sv();v.cerrar();panel();}else{v.cerrar();pedirAvisos();}};
+  $("jhora").onchange=e=>{const hv=e.target.value;if(/^(1[8-9]|2[0-3]):[0-5][0-9]$/.test(hv)){J.avisos=Object.assign({},J.avisos,{hora:hv});sv();v.cerrar();panel();}};
 }
 function pm(){
   let d=$("jmin");
